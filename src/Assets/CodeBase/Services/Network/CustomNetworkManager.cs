@@ -41,7 +41,7 @@ namespace Game.CodeBase.Services.Network
 
         public override void OnDestroy()
         {
-            Debug.Log("WTF");
+            Debug.LogWarning("NetworkManager Destroyed");
         }
 
         /// <summary>
