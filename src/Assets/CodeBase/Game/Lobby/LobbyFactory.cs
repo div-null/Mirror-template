@@ -17,7 +17,7 @@ namespace Game.CodeBase.Game.Lobby
         private readonly AsyncLazy<Object> _lobbyTask = UniTask.Lazy(() => Resources.LoadAsync<Object>(AssetPath.Lobby).ToUniTask());
         private NetworkSpawner _spawner;
 
-        public LobbyFactory(NetworkSpawner spawner) => 
+        public LobbyFactory(NetworkSpawner spawner) =>
             _spawner = spawner;
 
         public async UniTask<LobbyPlayer> CreatePlayer(BasePlayer basePlayer, bool isLeader)
@@ -36,12 +36,12 @@ namespace Game.CodeBase.Game.Lobby
             return Object.Instantiate(lobbyUI).GetComponent<LobbyUI>();
         }
 
-        public async UniTask<Lobby> SpawnLobby()
+        public async UniTask<Lobby> SpawnLobby(NetworkConnection conn)
         {
-            Object lobbyUI = await _lobbyTask;
-            var gameObject = (GameObject) Object.Instantiate(lobbyUI);
+            Object prefab = await _lobbyTask;
+            var gameObject = (GameObject) Object.Instantiate(prefab);
             var lobby = gameObject.GetOrAddComponent<Lobby>();
-            _spawner.Spawn(gameObject);
+            _spawner.SpawnSingleton(lobby, conn);
             return lobby;
         }
     }

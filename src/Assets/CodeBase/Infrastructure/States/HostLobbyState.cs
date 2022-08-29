@@ -6,6 +6,7 @@ using Game.CodeBase.Game.Lobby;
 using Game.CodeBase.Player;
 using Game.CodeBase.Services;
 using Game.CodeBase.Services.Network;
+using Mirror;
 
 namespace Game.CodeBase.Infrastructure.States
 {
@@ -61,7 +62,7 @@ namespace Game.CodeBase.Infrastructure.States
         private async Task InitializeLobby()
         {
             var lobbyUI = await _lobbyFactory.CreateUI();
-            _lobby = await _lobbyFactory.SpawnLobby();
+            _lobby = await _lobbyFactory.SpawnLobby(NetworkServer.localConnection);
             _lobby.Initialize(_lobbyFactory, lobbyUI, _playerProgressData, _spawner);
             _gameState.AddPlayerBuffered.Subscribe(OnAddPlayer).AddTo(_disposable);
         }

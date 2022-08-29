@@ -4,7 +4,6 @@ using Game.CodeBase.Model;
 using Game.CodeBase.Player;
 using Game.CodeBase.Services;
 using Game.CodeBase.Services.Network;
-using Game.CodeBase.Shared;
 using Game.CodeBase.UI;
 using Mirror;
 using UniRx;
@@ -14,12 +13,11 @@ namespace Game.CodeBase.Game.Lobby
 {
     public class Lobby : NetworkBehaviour
     {
-        public static Action<Lobby> Spawned;
-        public IReactiveCommand<LobbyPlayer> AddPlayer = new ReactiveCommand<LobbyPlayer>();
-        public IConnectableObservable<LobbyPlayer> AddPlayerBuffered;
+        public ReactiveCommand<LobbyPlayer> AddPlayer = new();
+        public IObservable<LobbyPlayer> AddPlayerBuffered;
 
-        private readonly SyncList<LobbyPlayer> _players = new SyncList<LobbyPlayer>();
-        private readonly SyncList<uint> _netIds = new SyncList<uint>();
+        private readonly SyncList<LobbyPlayer> _players = new();
+        private readonly SyncList<uint> _netIds = new();
 
         private LobbyUI _lobbyUI;
         private LobbyPlayer _localClient;
@@ -30,14 +28,9 @@ namespace Game.CodeBase.Game.Lobby
         private void Awake()
         {
             _players.Callback += OnPlayersChanged;
-            AddPlayerBuffered = AddPlayer.Replay(4);
-            AddPlayerBuffered.Connect();
-        }
-
-        public override void OnStartClient()
-        {
-            base.OnStartClient();
-            Spawned?.Invoke(this);
+            var buffered = AddPlayer.Replay(4);
+            buffered.Connect();
+            AddPlayerBuffered = buffered;
         }
 
         public void Initialize(LobbyFactory factory, LobbyUI lobbyUI, PlayerProgressData playerProgressData, NetworkSpawner spawner)
@@ -61,7 +54,6 @@ namespace Game.CodeBase.Game.Lobby
 
         public async void CreatePlayerAsync(BasePlayer player)
         {
-            // var client = player.GetComponent<NetworkIdentity>();
             Debug.Log($"Spawn LobbyPlayer for id={player.Id}");
             bool isHost = player.hasAuthority;
 
